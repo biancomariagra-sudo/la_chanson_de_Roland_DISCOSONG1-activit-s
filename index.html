@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Chanson de Roland - Interactive Learning</title>
+    <style>
+        :root {
+            --medieval-gold: #ffcc00;
+            --medieval-red: #d32f2f;
+            --medieval-blue: #1976d2;
+            --parchment: #fdf5e6;
+            --dark-stone: #2c3e50;
+            --bright-purple: #8e44ad;
+            --pop-pink: #ff4081;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fef9e7;
+            margin: 0;
+            padding: 0;
+            color: var(--dark-stone);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--medieval-red), var(--bright-purple));
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+            border-bottom: 8px solid var(--medieval-gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .prof-signature {
+            font-weight: bold;
+            color: var(--medieval-gold);
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        nav {
+            background: var(--dark-stone);
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.15);
+            transition: 0.3s;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        nav a:hover {
+            background: var(--medieval-gold);
+            color: var(--dark-stone);
+            transform: scale(1.1);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        section {
+            background: white;
+            margin-bottom: 40px;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-top: 10px solid var(--medieval-blue);
+            position: relative;
+        }
+
+        h2 {
+            color: var(--medieval-red);
+            font-size: 2rem;
+            border-bottom: 3px solid var(--medieval-gold);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+
+        .theory-box {
+            background: var(--parchment);
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #e0c097;
+            position: relative;
+        }
+
+        .img-hero {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 5px solid var(--medieval-gold);
+        }
+
+        .audio-player {
+            background: #f1f1f1;
+            padding: 25px;
+            border-radius: 60px;
+            text-align: center;
+            border: 3px solid var(--medieval-blue);
+            margin: 30px 0;
+        }
+
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .glossary-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            transition: 0.3s;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .glossary-item:hover {
+            border-color: var(--pop-pink);
+            transform: translateY(-3px);
+        }
+
+        .exercise-card {
+            background: #fafafa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--pop-pink);
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 160px;
+            margin: 5px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--medieval-blue);
+            box-shadow: 0 0 8px rgba(25, 118, 210, 0.3);
+        }
+
+        .btn {
+            background: var(--medieval-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background: #0d47a1; transform: scale(1.05); }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .matching-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .match-col { flex: 1; min-width: 280px; }
+        .match-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: #fff;
+            border: 2px solid #eee;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        .match-item.selected { border-color: var(--medieval-blue); background: #e3f2fd; }
+        .match-item.correct { background: #c8e6c9; border-color: #4caf50; cursor: default; }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .memory-card {
+            height: 120px;
+            background: linear-gradient(45deg, var(--medieval-red), var(--pop-pink));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 12px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.85rem;
+            padding: 10px;
+            transition: 0.3s;
+            border: 3px solid var(--medieval-gold);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .memory-card.flipped { background: white; color: var(--dark-stone); border-color: var(--pop-pink); }
+        .memory-card.matched { background: #4caf50; border-color: #2e7d32; cursor: default; visibility: visible; }
+
+        .resource-footer {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            background: var(--dark-stone);
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            margin-top: 60px;
+            border-top: 8px solid var(--medieval-gold);
+        }
+
+        @media (max-width: 600px) {
+            .memory-grid { grid-template-columns: repeat(2, 1fr); }
+            .img-hero { height: 200px; }
+            input[type="text"] { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+
+<header id="home">
+    <div class="prof-signature">SITE CREATED BY PROF. MARIA GRAZIA BIANCO</div>
+    <h1>🛡️ LA CHANSON DE ROLAND ⚔️</h1>
+    <p>Une épopée disco-médiévale pour les héros du XXIe siècle !</p>
+    <div class="resource-footer">learning and studying resources</div>
+</header>
+
+<nav>
+    <a href="#home">🏠 Accueil</a>
+    <a href="#theorie">📜 Histoire</a>
+    <a href="#audio">🎵 Musique</a>
+    <a href="#exercices">📝 Défis</a>
+    <a href="#bonus">🎮 Jeux</a>
+    <a href="#glossaire">📖 Lexique</a>
+</nav>
+
+<div class="container">
+
+    <!-- HERO SECTION -->
+    <section>
+        <img src="https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?q=80&w=1000&auto=format&fit=crop" alt="Medieval Knight" class="img-hero">
+        <h2>Salut, vaillant Chevalier ! 👑</h2>
+        <p>Bienvenue dans ton quartier général numérique. Aujourd'hui, nous allons revivre la légende de <strong>Roland</strong>, le héros de Charlemagne. Prépare ton armure, ton dictionnaire et tes oreilles ! 🏰✨</p>
+        <p>📅 <strong>Année scolaire : 2026</strong></p>
+        <div class="resource-footer">learning and studying resources</div>
+    </section>
+
+    <!-- THEORY SECTION -->
+    <section id="theorie">
+        <h2>📜 La Légende de Roncevaux</h2>
+        <div class="theory-box">
+            <h3>C'est quoi cette histoire ? 🤔</h3>
+            <p>La <strong>Chanson de Roland</strong> est une <em>chanson de geste</em>. C'est come une épopée épique chantée par les jongleurs au Moyen Âge ! 🔥</p>
+            <ul>
+                <li><strong>Charlemagne :</strong> L'empereur barbu qui veut conquérir l'Espagne. 🗺️</li>
+                <li><strong>Roland :</strong> Le neveu courageux (mais un peu têtu) de l'empereur. 🗡️</li>
+                <li><strong>L'Arrière-garde :</strong> Les soldats qui ferment la marche et qui vont se faire attaquer. 🛡️</li>
+                <li><strong>Le Cor (Oliphant) :</strong> L'instrument que Roland refuse de sonner au début ! 🎺</li>
+            </ul>
+        </div>
+        <div class="resource-footer">learning and studying resources</div>
+    </section>
+
+    <!-- AUDIO SECTION -->
+    <section id="audio">
+        <h2>🎵 La Chanson (Écoute ici)</h2>
+        <div class="audio-player">
+            <!-- Collegamento corretto al file caricato -->
+            <audio controls style="width: 100%;">
+                <source src="uploaded:La chanson de Roland - DISCO.mp3" type="audio/mpeg">
+                Ton navigateur ne supporte pas la musique !
+            </audio>
+            <p><small>🎧 Écoute bien les paroles pour réussir les exercices ! ✨</small></p>
+        </div>
+        <div class="resource-footer">learning and studying resources</div>
+    </section>
+
+    <!-- EXERCISES SECTION -->
+    <section id="exercices">
+        <h2>📝 Les Défis de l'Écrivain</h2>
+        
+        <div class="exercise-card">
+            <h3>1. Mission : Les Substantifs ✍️</h3>
+            <p>Complète le texte avec i nomi mancanti dal PDF :</p>
+            <div id="ex1">
+                <p style="line-height: 2.2;">
+                    <input type="text" data-ans="Charlemagne"> est un grand <input type="text" data-ans="roi">. 👑<br>
+                    Il voyage avec ses <input type="text" data-ans="soldats">. 💂<br>
+                    Ils sont en Espagne longtemps... <br>
+                    Puis ils rentrent en combattant. <br>
+                    Roland est un <input type="text" data-ans="chevalier"> fort. 🏇<br>
+                    Il est loyal, il n'a pas peur. <br>
+                    À Roncevaux dans la <input type="text" data-ans="montagne">, ⛰️<br>
+                    Il garde <input type="text" data-ans="l'armée"> de <input type="text" data-ans="Charlemagne">. <br>
+                    Le <input type="text" data-ans="danger"> est tout près, ⚠️<br>
+                    <input type="text" data-ans="L'ennemi"> va attaquer. 👺<br>
+                    (Refrain) Roland, Roland, grand chevalier <br>
+                    Il se bat pour son roi aimé <br>
+                    Roland, Roland, jusqu'à la fin <br>
+                    <input type="text" data-ans="Courage"> et <input type="text" data-ans="force"> 🦁💪<br>
+                    dans ses <input type="text" data-ans="mains">. 🖐️<br>
+                    Les <input type="text" data-ans="ennemis"> arrivent soudain...
+                </p>
+                <button class="btn" onclick="checkEx('ex1')">🚀 Vérifier</button>
+                <div id="feedback_ex1" class="feedback"></div>
+            </div>
+        </div>
+
+        <div class="exercise-card">
+            <h3>2. Mission : Les Verbes d'Action ⚡</h3>
+            <p>Complète avec i verbi coniugati :</p>
+            <div id="ex2">
+                <p style="line-height: 2.2;">
+                    Charlemagne est un grand roi. <br>
+                    Il <input type="text" data-ans="voyage"> avec ses soldats. 🌍<br>
+                    Ils sont en Espagne longtemps. <br>
+                    Puis ils <input type="text" data-ans="rentrent"> en combattant. 🏠<br>
+                    À Roncevaux dans la montagne, <br>
+                    Il <input type="text" data-ans="garde"> l'armée de Charlemagne. 👀<br>
+                    Le danger est tout près, <br>
+                    L'ennemi <input type="text" data-ans="va attaquer">. 💥<br>
+                    (Refrain) Roland, Roland... <br>
+                    Il se <input type="text" data-ans="bat"> pour son roi aimé. ⚔️<br>
+                    Les ennemis <input type="text" data-ans="arrivent"> soudain, 🏁<br>
+                    Ils sont numerosi, très violenti. <br>
+                    Les soldats français <input type="text" data-ans="se défendent"> bien. 🛡️
+                </p>
+                <button class="btn" onclick="checkEx('ex2')">🚀 Vérifier</button>
+                <div id="feedback_ex2" class="feedback"></div>
+            </div>
+        </div>
+        <div class="resource-footer">learning and studying resources</div>
+    </section>
+
+    <!-- BONUS GAMES SECTION -->
+    <section id="bonus">
+        <h2>🎮 Zone de Jeux (Bonus)</h2>
+        
+        <h3>🤝 Le Jeu d'Association</h3>
+        <p>Associe les mots à leurs définitions stratégiques : 🧩</p>
+        <div class="matching-container">
+            <div class="match-col" id="match-words">
+                <div class="match-item" data-id="1">Chevalier 🏇</div>
+                <div class="match-item" data-id="2">Loyal 🤝</div>
+                <div class="match-item" data-id="3">Roncevaux ⛰️</div>
+                <div class="match-item" data-id="4">Arrière-garde 🛡️</div>
+                <div class="match-item" data-id="5">Courage 🦁</div>
+                <div class="match-item" data-id="6">Soudain ⚡</div>
+            </div>
+            <div class="match-col" id="match-defs">
+                <div class="match-item" data-ref="5">Vertu morale et physique pour affronter le danger.</div>
+                <div class="match-item" data-ref="1">Guerrier noble qui combat à cheval (code d'honneur).</div>
+                <div class="match-item" data-ref="4">Troupe à la fin de l'armée pour protéger la retraite.</div>
+                <div class="match-item" data-ref="2">Qualité du vassal fidèle envers son seigneur.</div>
+                <div class="match-item" data-ref="6">Adverbe qui souligne l'aspect imprévu de l'attaque.</div>
+                <div class="match-item" data-ref="3">Col des Pyrénées, lieu de la bataille historique.</div>
+            </div>
+        </div>
+        <p id="match-feedback" style="font-weight:bold; color:var(--medieval-blue); margin-top:15px;"></p>
+
+        <h3 style="margin-top:50px;">🧩 Memory de la Conjugaison</h3>
+        <p>Associe l'<strong>Infinitif</strong> à sa <strong>3ème personne du singulier</strong> : 🧠</p>
+        <div class="memory-grid" id="memory-grid"></div>
+        <div class="resource-footer">learning and studying resources</div>
+    </section>
+
+    <!-- GLOSSARY SECTION (AL FINE) -->
+    <section id="glossaire">
+        <h2>📖 Le Lexique de l'Épopée</h2>
+        <p>Révise les termes essentiels avant de partir à l'aventure ! 📜✨</p>
+        <h3>🔹 Les Substantifs (Noms)</h3>
+        <div class="glossary-grid">
+            <div class="glossary-item">👑 <strong>Le Roi :</strong> Le chef suprême.</div>
+            <div class="glossary-item">💂 <strong>Le Soldat :</strong> Celui qui combat.</div>
+            <div class="glossary-item">🏇 <strong>Le Chevalier :</strong> Guerrier à cheval.</div>
+            <div class="glossary-item">⛰️ <strong>La Montagne :</strong> Lieu du combat.</div>
+            <div class="glossary-item">🛡️ <strong>L'Armée :</strong> La force de l'empereur.</div>
+            <div class="glossary-item">⚠️ <strong>Le Danger :</strong> La menace invisible.</div>
+            <div class="glossary-item">👺 <strong>L'Ennemi :</strong> L'adversaire violent.</div>
+            <div class="glossary-item">🦁 <strong>Le Courage :</strong> Ne pas avoir peur.</div>
+            <div class="glossary-item">💪 <strong>La Force :</strong> Pour gagner la bataille.</div>
+            <div class="glossary-item">🖐️ <strong>La Main :</strong> Pour tenir l'épée.</div>
+        </div>
+        <h3 style="margin-top:30px;">🔹 Les Verbes d'Action</h3>
+        <div class="glossary-grid">
+            <div class="glossary-item">🌍 <strong>Voyager :</strong> Explorer de nouveaux pays.</div>
+            <div class="glossary-item">🏠 <strong>Rentrer :</strong> Retourner après la guerre.</div>
+            <div class="glossary-item">👀 <strong>Garder :</strong> Surveiller et protéger.</div>
+            <div class="glossary-item">💥 <strong>Attaquer :</strong> Frapper le premier.</div>
+            <div class="glossary-item">⚔️ <strong>Se battre :</strong> Lutter pour son roi.</div>
+            <div class="glossary-item">🏁 <strong>Arriver :</strong> Atteindre le but.</div>
+            <div class="glossary-item">🛡️ <strong>Se défendre :</strong> Résister aux coups.</div>
+        </div>
+        <div class="resource-footer">learning and studying resources</div>
+    </section>
+
+</div>
+
+<footer>
+    <div class="prof-signature">SITE CREATED BY PROF. MARIA GRAZIA BIANCO</div>
+    <p>&copy; 2026 - Liceo Castelvì - Tous droits réservés 🛡️</p>
+    <div class="resource-footer">learning and studying resources</div>
+</footer>
+
+<script>
+    // --- EXERCISES LOGIC ---
+    function checkEx(id) {
+        const inputs = document.querySelectorAll(`#${id} input`);
+        const fb = document.getElementById(`feedback_${id}`);
+        
+        let allFilled = true;
+        inputs.forEach(input => {
+            if (input.value.trim() === "") allFilled = false;
+        });
+
+        if (!allFilled) {
+            fb.style.display = "block";
+            fb.style.color = "#e67e22";
+            fb.style.backgroundColor = "#fef5e7";
+            fb.innerHTML = "⚠️ S'il vous plaît, complétez tout l'exercice avant de vérifier !";
+            return;
+        }
+
+        let correctCount = 0;
+        inputs.forEach(input => {
+            const userAns = input.value.trim().toLowerCase();
+            const realAns = input.dataset.ans.toLowerCase();
+            
+            if (userAns === realAns) {
+                input.style.backgroundColor = "#c8e6c9";
+                input.style.borderColor = "#4caf50";
+                correctCount++;
+            } else {
+                input.style.backgroundColor = "#ffcdd2";
+                input.style.borderColor = "#f44336";
+                input.title = "Correction : " + input.dataset.ans;
+            }
+        });
+
+        fb.style.display = "block";
+        fb.style.backgroundColor = correctCount === inputs.length ? "#e8f5e9" : "#ffebee";
+        fb.innerHTML = `🏁 Résultat : <strong>${correctCount} / ${inputs.length}</strong> correct ! ${correctCount === inputs.length ? 'Génial ! 🏆' : 'Continue à t\'entraîner ! 🛡️'}`;
+        fb.style.color = correctCount === inputs.length ? "green" : "red";
+    }
+
+    // --- MATCHING GAME ---
+    let sWord = null;
+    let sDef = null;
+
+    document.querySelectorAll('#match-words .match-item').forEach(el => {
+        el.onclick = function() {
+            if (this.classList.contains('correct')) return;
+            document.querySelectorAll('#match-words .match-item').forEach(i => i.classList.remove('selected'));
+            this.classList.add('selected');
+            sWord = this;
+            checkMatch();
+        };
+    });
+
+    document.querySelectorAll('#match-defs .match-item').forEach(el => {
+        el.onclick = function() {
+            if (this.classList.contains('correct')) return;
+            document.querySelectorAll('#match-defs .match-item').forEach(i => i.classList.remove('selected'));
+            this.classList.add('selected');
+            sDef = this;
+            checkMatch();
+        };
+    });
+
+    function checkMatch() {
+        if (sWord && sDef) {
+            if (sWord.dataset.id === sDef.dataset.ref) {
+                sWord.classList.add('correct');
+                sDef.classList.add('correct');
+                sWord.classList.remove('selected');
+                sDef.classList.remove('selected');
+                sWord = null; sDef = null;
+                if (document.querySelectorAll('.match-item.correct').length === 12) {
+                    document.getElementById('match-feedback').innerText = "Vicomte ! Tu as tout trouvé ! 🎊👑";
+                }
+            } else {
+                setTimeout(() => {
+                    if(sWord) sWord.classList.remove('selected');
+                    if(sDef) sDef.classList.remove('selected');
+                    sWord = null; sDef = null;
+                }, 400);
+            }
+        }
+    }
+
+    // --- MEMORY GAME ---
+    const memData = [
+        {t: "BATTRE (Infinitif)", p: 1}, {t: "IL SE BAT (3ème p. sing.)", p: 1},
+        {t: "ARRIVER (Infinitif)", p: 2}, {t: "IL ARRIVE (3ème p. sing.)", p: 2},
+        {t: "GARDER (Infinitif)", p: 3}, {t: "IL GARDE (3ème p. sing.)", p: 3},
+        {t: "VOYAGER (Infinitif)", p: 4}, {t: "IL VOYAGE (3ème p. sing.)", p: 4},
+        {t: "DÉFENDRE (Infinitif)", p: 5}, {t: "IL SE DÉFEND (3ème p. sing.)", p: 5},
+        {t: "ATTAQUER (Infinitif)", p: 6}, {t: "IL ATTAQUE (3ème p. sing.)", p: 6},
+        {t: "RENTRER (Infinitif)", p: 7}, {t: "IL RENTRE (3ème p. sing.)", p: 7},
+        {t: "AVOIR (Infinitif)", p: 8}, {t: "IL A (3ème p. sing.)", p: 8}
+    ];
+
+    let flipped = [];
+    const mGrid = document.getElementById('memory-grid');
+
+    function startMemory() {
+        mGrid.innerHTML = "";
+        const shuffled = [...memData].sort(() => Math.random() - 0.5);
+        shuffled.forEach(d => {
+            const c = document.createElement('div');
+            c.className = 'memory-card';
+            c.dataset.pair = d.p;
+            c.innerText = "❓";
+            c.onclick = () => {
+                if (flipped.length < 2 && !c.classList.contains('flipped')) {
+                    c.classList.add('flipped');
+                    c.innerText = d.t;
+                    flipped.push(c);
+                    if (flipped.length === 2) {
+                        if (flipped[0].dataset.pair === flipped[1].dataset.pair) {
+                            flipped.forEach(card => card.classList.add('matched'));
+                            flipped = [];
+                        } else {
+                            setTimeout(() => {
+                                flipped.forEach(card => {
+                                    card.classList.remove('flipped');
+                                    card.innerText = "❓";
+                                });
+                                flipped = [];
+                            }, 1000);
+                        }
+                    }
+                }
+            };
+            mGrid.appendChild(c);
+        });
+    }
+
+    window.onload = startMemory;
+</script>
+
+</body>
+</html>
